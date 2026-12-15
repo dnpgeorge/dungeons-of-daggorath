@@ -1,0 +1,50 @@
+Third-party libraries bundled in Contents/Frameworks
+====================================================
+SDL2 2.32.10 (https://libsdl.org) -- zlib license; source: https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10
+sdl12-compat 1.2.78 (https://github.com/libsdl-org/sdl12-compat) -- zlib license; source: https://github.com/libsdl-org/sdl12-compat/releases/tag/release-1.2.78
+SDL_mixer 1.2.12 (https://libsdl.org/projects/SDL_mixer/) -- GNU LGPL 2.1 (full text: license/SDL_LICENSE.txt); source: https://www.libsdl.org/projects/SDL_mixer/release/SDL_mixer-1.2.12.tar.gz
+SDL_mixer is a separate shared library (libSDL_mixer-1.2.0.dylib) that you may replace with a modified build.
+
+---------- SDL2 LICENSE ----------
+Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
+  
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+  
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required. 
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+
+---------- sdl12-compat LICENSE ----------
+Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required. 
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+
+
+This project includes code from dr_mp3 ( https://github.com/mackron/dr_libs )
+which can be treated as public domain or MIT-0 licensed, at your option.
