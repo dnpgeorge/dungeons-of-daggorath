@@ -26,6 +26,8 @@ is held by Douglas J. Morgan.
 
 #ifdef __APPLE__
 #include <OpenGL/glu.h>
+#elif defined(_WIN32)
+#include <GL/glu.h>
 #endif
 
 
