@@ -2,7 +2,7 @@
 
 A native macOS build (Intel **and** Apple Silicon) of **Dungeons of Daggorath**, the 1982 Radio Shack TRS-80 Color Computer dungeon crawler, based on the free fan-made **Dungeons of Daggorath PC-Port**.
 
-* **Download:** see the [latest release](../../releases/latest) — `DungeonsOfDaggorath-macOS-universal.zip`
+* **Download:** see the [latest release](https://github.com/dnpgeorge/dungeons-of-daggorath/releases/latest) — `DungeonsOfDaggorath-macOS-universal.zip`
 * Universal binary (x86_64 + arm64), double-clickable `.app`, sound included, no installer, no dependencies.
 * This repository is a fork of [gondur/dungeons-of-daggorath](https://github.com/gondur/dungeons-of-daggorath) (the Linux port, v0.5.1). All upstream files are intact; the macOS work is the commits on top plus the `macos/` folder.
 
