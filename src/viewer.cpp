@@ -1333,9 +1333,16 @@ void Viewer::SETFAD()
 	if ((a & 128) != 0)
 	{
 		--b;
-		if ((((a & 128) != 0) && a > 0xF9) || ((a & 128) == 0)) //	if (a > -7)
+		if (a > 0xF9) //	if (a > -7)
 		{
-			b = (1 << (-1 - a));
+			// 'a' is an unsigned byte holding a negative value (0xFA..0xFF = -6..-1).
+			// The original wrote (1 << (-1 - a)) with 'a' promoted to a *positive*
+			// int, i.e. a shift by a hugely negative count: undefined behaviour.
+			// gcc/MinGW -O2 compiled that to 0 (no fade at all, so dim torches such
+			// as the pine torch lit too much); clang -O2 compiled it to 0xFF (maximum
+			// fade, so the torch lit only one square). Sign-extend explicitly so every
+			// compiler gives the intended 1 << 0..5.
+			b = (dodBYTE)(1 << (-1 - (int)(signed char)a));
 		}
 	}
 	VCTFAD = b;
