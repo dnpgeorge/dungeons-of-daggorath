@@ -19,6 +19,12 @@ is held by Douglas J. Morgan.
 #ifndef DOD_COMMON_HEADER
 #define DOD_COMMON_HEADER
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 // SDL Headers
 #ifdef LINUX
 #include <SDL/SDL.h>
@@ -39,8 +45,13 @@ is held by Douglas J. Morgan.
 #define GetTickCount() time(NULL)
 #endif
 
-#ifdef __APPLE__
-// macOS port: avoid busy-waiting (the original port spins on SDL_GetTicks()).
+// CPU fix (macOS and Windows): enable the yielding helpers below
+#if defined(__APPLE__) || defined(_WIN32)
+#define DOD_CPU_YIELD 1
+#endif
+
+#ifdef DOD_CPU_YIELD
+// macOS/Windows port: avoid busy-waiting (the original port spins on SDL_GetTicks()).
 // dodSleepUntil(end) sleeps until SDL tick 'end', checking the clock at least
 // every few ms; dodYield() gives up the CPU briefly inside loops that wait for
 // a sound to finish. Timing of the waits themselves is unchanged.

@@ -48,6 +48,11 @@ extern Parser		parser;
 #include <mach-o/dyld.h>
 #endif
 
+#ifdef _WIN32
+#include <direct.h>
+#include <mmsystem.h>
+#endif
+
 // Default save directory; "saved" except on macOS, where it lives in
 // ~/Library/Application Support/DungeonsOfDaggorath/saved
 static char g_defaultSavedDir[MAX_FILENAME_LENGTH + 1] = "saved";
@@ -124,6 +129,25 @@ OS_Link::OS_Link() : width(0), height(0), bpp(0), flags(0),
 #ifdef __APPLE__
 	macSetupPaths(confDir, g_defaultSavedDir);
 	strcpy(savedDir, g_defaultSavedDir);
+#endif
+#ifdef _WIN32
+	// Windows: data (sound/, conf/, saved/) is relative to the folder containing the .exe,
+	// like the upstream Windows builds, so no matter how the game is launched, chdir there.
+	{
+		char exe[MAX_PATH];
+		DWORD n = GetModuleFileNameA(NULL, exe, MAX_PATH);
+		if (n > 0 && n < MAX_PATH)
+		{
+			char *slash = strrchr(exe, '\\');
+			if (slash)
+			{
+				*slash = '\0';
+				_chdir(exe);
+			}
+		}
+		// 1 ms timer resolution so SDL_Delay(1) really sleeps ~1 ms (default is ~15.6 ms)
+		timeBeginPeriod(1);
+	}
 #endif
 	memset(gamefile,0,gamefileLen);
 }

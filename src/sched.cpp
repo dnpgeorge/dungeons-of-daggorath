@@ -157,7 +157,7 @@ void Scheduler::SCHED()
 
 		(ctr < TCBPTR) ? ++ctr : ctr = 0;
 
-#ifdef __APPLE__
+#ifdef DOD_CPU_YIELD
 		// Sleep until the next task is due instead of spinning (only when no
 		// task can run right now). The scheduler's timing checks are unchanged.
 		{
