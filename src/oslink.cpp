@@ -40,11 +40,75 @@ extern dodGame		game;
 extern Scheduler	scheduler;
 extern Parser		parser;
 
+#ifdef __APPLE__
+#include <sys/stat.h>
+#include <unistd.h>
+#include <limits.h>
+#include <libgen.h>
+#include <mach-o/dyld.h>
+#endif
+
+// Default save directory; "saved" except on macOS, where it lives in
+// ~/Library/Application Support/DungeonsOfDaggorath/saved
+static char g_defaultSavedDir[MAX_FILENAME_LENGTH + 1] = "saved";
+
+#ifdef __APPLE__
+// When run from inside a .app bundle: chdir to Contents/Resources (so the
+// relative "sound" directory resolves), and keep the writable files (opts.ini
+// and saved games) in ~/Library/Application Support/DungeonsOfDaggorath.
+static void macSetupPaths(char *confDir, char *savedDir)
+{
+	char exe[PATH_MAX], res[PATH_MAX + 32];
+	uint32_t sz = sizeof(exe);
+	if (_NSGetExecutablePath(exe, &sz) == 0)
+	{
+		snprintf(res, sizeof(res), "%s/../Resources", dirname(exe));
+		char probe[PATH_MAX + 64];
+		snprintf(probe, sizeof(probe), "%s/sound", res);
+		struct stat pst;
+		if (stat(probe, &pst) != 0 || chdir(res) != 0)
+			return; // not inside a bundle: use the current directory as before
+	}
+	else
+		return;
+	struct stat st;
+
+	const char *home = getenv("HOME");
+	if (!home) return;
+	char base[MAX_FILENAME_LENGTH + 1];
+	snprintf(base, sizeof(base), "%s/Library/Application Support/DungeonsOfDaggorath", home);
+	snprintf(confDir, MAX_FILENAME_LENGTH, "%s/conf", base);
+	snprintf(savedDir, MAX_FILENAME_LENGTH, "%s/saved", base);
+	char tmp[MAX_FILENAME_LENGTH + 1];
+	snprintf(tmp, sizeof(tmp), "%s/Library/Application Support", home);
+	mkdir(tmp, 0755);
+	mkdir(base, 0755);
+	mkdir(confDir, 0755);
+	mkdir(savedDir, 0755);
+	// seed default options on first run
+	char opts[MAX_FILENAME_LENGTH + 32];
+	snprintf(opts, sizeof(opts), "%s/opts.ini", confDir);
+	if (stat(opts, &st) != 0)
+	{
+		FILE *in = fopen("conf/opts.ini", "r");
+		FILE *out = in ? fopen(opts, "w") : NULL;
+		if (in && out)
+		{
+			char buf[512];
+			size_t n;
+			while ((n = fread(buf, 1, sizeof(buf), in)) > 0) fwrite(buf, 1, n, out);
+		}
+		if (in) fclose(in);
+		if (out) fclose(out);
+	}
+}
+#endif
+
 // Constructor
 OS_Link::OS_Link() : width(0), height(0), bpp(0), flags(0),
 					 audio_rate(44100), audio_format(AUDIO_S16),
 					 audio_channels(2), audio_buffers(512),
-					 gamefileLen(50), keylayout(0), keyLen(256)
+					 gamefileLen(MAX_FILENAME_LENGTH + 64), keylayout(0), keyLen(256)
 {
 	printf ("OS_LINK Constructor");
 #define MACOSX
@@ -57,6 +121,10 @@ OS_Link::OS_Link() : width(0), height(0), bpp(0), flags(0),
 	strcpy(confDir, "conf");
 	strcpy(soundDir, "sound");
 	strcpy(savedDir, "saved");
+#ifdef __APPLE__
+	macSetupPaths(confDir, g_defaultSavedDir);
+	strcpy(savedDir, g_defaultSavedDir);
+#endif
 	memset(gamefile,0,gamefileLen);
 }
 
@@ -72,7 +140,7 @@ void OS_Link::init()
 	loadOptFile();
 
 	Uint32 ticks1, ticks2;
-	const SDL_VideoInfo * info = '\0';
+	const SDL_VideoInfo * info = NULL;
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_AUDIO) < 0)
 	{
 		fprintf(stderr, "Video initialization failed: %s\n", SDL_GetError());
@@ -183,6 +251,7 @@ void OS_Link::init()
 	do
 	{
 		ticks2 = SDL_GetTicks();
+		dodYield();
 	} while (ticks2 < ticks1 + 2500);
 	game.COMINI();
  	while (true)
@@ -383,6 +452,7 @@ bool OS_Link::main_menu()
       break;
       }
      }
+   dodYield();
   } while(!end);
 
   scheduler.pause(false);
@@ -721,6 +791,7 @@ switch(menu_id)
        break;
       }
      }
+     dodYield();
     }
    return false;
    }
@@ -782,6 +853,7 @@ int OS_Link::menu_list(int x, int y, char *title, char *list[], int listSize)
       break;
       }
      }
+   dodYield();
   } // End of while loop
 
  return(-1);
@@ -850,6 +922,7 @@ int OS_Link::menu_scrollbar(char *title, int min, int max, int current)
        break;
       }
     }
+    dodYield();
    }
  }
 
@@ -935,6 +1008,7 @@ void OS_Link::menu_string(char *newString, char *title, int maxLength)
       break;
       }
      }
+   dodYield();
   } // End of while loop
  }
 
@@ -946,7 +1020,7 @@ void OS_Link::menu_string(char *newString, char *title, int maxLength)
 void OS_Link::loadOptFile(void)
  {
  char     inputString[80];
- char     fn[20];
+ char     fn[MAX_FILENAME_LENGTH + 16];
  int      in;
  ifstream fin;
  char *   breakPoint;
@@ -1016,7 +1090,7 @@ void OS_Link::loadOptFile(void)
     }
    else if(!strcmp(inputString, "saveDirectory"))
     {
-    strncpy(savedDir, "saved", MAX_FILENAME_LENGTH);
+    strncpy(savedDir, g_defaultSavedDir, MAX_FILENAME_LENGTH);
     }
    else if(!strcmp(inputString, "fullScreen"))
     {
@@ -1074,7 +1148,7 @@ void OS_Link::loadOptFile(void)
 bool OS_Link::saveOptFile(void)
  {
  ofstream fout;
- char     fn[MAX_FILENAME_LENGTH];
+ char     fn[MAX_FILENAME_LENGTH + 16];
 
  sprintf(fn, "%s%s%s", confDir, pathSep, "opts.ini");
 
@@ -1131,7 +1205,7 @@ void OS_Link::loadDefaults(void)
  volumeLevel = MIX_MAX_VOLUME;
  creature.creSpeedMul = 200;
  creature.UpdateCreSpeed();
- strcpy(savedDir, "saved");
+ strcpy(savedDir, g_defaultSavedDir);
  FullScreen = true;
  width = 1024;
  creatureRegen = 5;

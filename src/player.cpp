@@ -369,6 +369,7 @@ void Player::HUPDAT()
 						scheduler.EscCheck();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				} while (scheduler.curTime < ticks1 + 750);
 			} while (viewer.RLIGHT != 248);	// not equal to -8
 			--viewer.UPDATE;
@@ -398,6 +399,7 @@ void Player::HUPDAT()
 						scheduler.EscCheck();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				} while (scheduler.curTime < ticks1 + 750);
 			} while (viewer.RLIGHT != viewer.OLIGHT);
 			FAINT = 0;
@@ -630,6 +632,7 @@ void Player::PATTK()
 			}
 		}
 		scheduler.curTime = SDL_GetTicks();
+		dodYield();
 	}
 
 	if (U->obj_id >= Object::OBJ_RING_ENERGY && U->obj_id <= Object::OBJ_RING_FIRE)
@@ -682,6 +685,7 @@ void Player::PATTK()
 			}
 		}
 		scheduler.curTime = SDL_GetTicks();
+		dodYield();
 	}
 
 	viewer.OUTSTI(viewer.exps);
@@ -724,6 +728,7 @@ void Player::PATTK()
 			}
 		}
 		scheduler.curTime = SDL_GetTicks();
+		dodYield();
 	}
 
 	PPOW += (creature.CCBLND[cidx].P_CCPOW >> 3);
@@ -744,6 +749,7 @@ void Player::PATTK()
 		do
 		{
 			ticks2 = SDL_GetTicks();
+			dodYield();
 		} while (ticks2 < ticks1 + wizDelay);
 		
 		while(SDL_PollEvent(&event))
@@ -927,6 +933,7 @@ void Player::PCLIMB()
 						scheduler.CLOCK();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				} while (scheduler.curTime < ticks1 + viewer.prepPause);
 				viewer.display_mode = temp;
 				--game.LEVEL;
@@ -957,6 +964,7 @@ void Player::PCLIMB()
 						scheduler.CLOCK();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				} while (scheduler.curTime < ticks1 + viewer.prepPause);
 				viewer.display_mode = temp;
 				++game.LEVEL;
@@ -1136,6 +1144,7 @@ void Player::PINCAN()
 						scheduler.CLOCK();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				}
 				
 				viewer.STATUS();
@@ -1154,6 +1163,7 @@ void Player::PINCAN()
 					do
 					{
 						ticks2 = SDL_GetTicks();
+						dodYield();
 					} while (ticks2 < ticks1 + wizDelay);
 
 					viewer.clearArea(&viewer.TXTSTS);
@@ -1188,6 +1198,7 @@ void Player::PINCAN()
 						scheduler.CLOCK();
 					}
 					scheduler.curTime = SDL_GetTicks();
+					dodYield();
 				}
 				
 				viewer.STATUS();
@@ -1206,6 +1217,7 @@ void Player::PINCAN()
 					do
 					{
 						ticks2 = SDL_GetTicks();
+						dodYield();
 					} while (ticks2 < ticks1 + wizDelay);
 
 					viewer.clearArea(&viewer.TXTSTS);
@@ -1260,6 +1272,7 @@ void Player::PMOVE()
 				}
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		viewer.HLFSTP = 0;
 		PSTEP(0);
@@ -1280,6 +1293,7 @@ void Player::PMOVE()
 				}
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		return;
 	}
@@ -1302,6 +1316,7 @@ void Player::PMOVE()
 
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		viewer.BAKSTP = 0;
 		PSTEP(2);
@@ -1322,6 +1337,7 @@ void Player::PMOVE()
 				}
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		return;
 	}
@@ -1665,6 +1681,7 @@ void Player::ShowTurn(dodBYTE A)
 					SDL_GL_SwapBuffers();
 					redraw = false;
 				}
+				dodYield();
 			} while (scheduler.curTime < ticks1 + turnDelay);
 		}
 	}
@@ -1726,6 +1743,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		viewer.PUPDAT();
@@ -1747,6 +1765,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		viewer.STATUS();
@@ -1768,6 +1787,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		viewer.STATUS();
@@ -1791,6 +1811,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		viewer.STATUS();
@@ -1814,6 +1835,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		HEARTF = 0;
@@ -1839,6 +1861,7 @@ void Player::PUSE()
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		HEARTF = 0;
@@ -1939,6 +1962,7 @@ bool Player::PSTEP(dodBYTE dir)
 				scheduler.CLOCK();
 			}
 			scheduler.curTime = SDL_GetTicks();
+			dodYield();
 		}
 		
 		return false;

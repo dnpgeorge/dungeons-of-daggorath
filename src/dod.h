@@ -34,9 +34,29 @@ is held by Douglas J. Morgan.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef LINUX
+#if defined(LINUX) || defined(__APPLE__)
 #include <time.h>
 #define GetTickCount() time(NULL)
+#endif
+
+#ifdef __APPLE__
+// macOS port: avoid busy-waiting (the original port spins on SDL_GetTicks()).
+// dodSleepUntil(end) sleeps until SDL tick 'end', checking the clock at least
+// every few ms; dodYield() gives up the CPU briefly inside loops that wait for
+// a sound to finish. Timing of the waits themselves is unchanged.
+static inline void dodYield(void) { SDL_Delay(1); }
+static inline void dodSleepUntil(Uint32 end)
+{
+	for (;;)
+	{
+		Sint32 remain = (Sint32)(end - SDL_GetTicks());
+		if (remain <= 0) return;
+		SDL_Delay(remain > 5 ? 5 : (Uint32)remain);
+	}
+}
+#else
+static inline void dodYield(void) { }
+static inline void dodSleepUntil(Uint32 end) { (void)end; }
 #endif
 
 // The original source code used mostly 8-bit bytes and 16-bit

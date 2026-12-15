@@ -145,6 +145,7 @@ void dodGame::COMINI()
 	{
 		oslink.process_events();
 		ticks2 = SDL_GetTicks();
+		dodYield();
 	} while (ticks2 < ticks1 + viewer.prepPause);
 	
 	creature.NEWLVL();
@@ -161,6 +162,7 @@ void dodGame::COMINI()
 		{
 			oslink.process_events();
 			ticks2 = SDL_GetTicks();
+			dodYield();
 		} while (ticks2 < ticks1 + 3000);
 	}
 	INIVU();
@@ -195,6 +197,7 @@ void dodGame::Restart()
 	{
 		oslink.process_events();
 		ticks2 = SDL_GetTicks();
+		dodYield();
 	} while (ticks2 < ticks1 + 2500);
 	
 	creature.NEWLVL();
@@ -244,5 +247,6 @@ void dodGame::WAIT()
 			scheduler.EscCheck();
 		}
 		scheduler.curTime = SDL_GetTicks();
+		dodYield();
 	} while (scheduler.curTime < ticks1 + 1500);
 }

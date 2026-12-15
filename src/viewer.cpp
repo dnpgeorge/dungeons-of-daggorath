@@ -24,6 +24,10 @@ is held by Douglas J. Morgan.
 #include "creature.h"
 #include "enhanced.h"
 
+#ifdef __APPLE__
+#include <OpenGL/glu.h>
+#endif
+
 
 extern Creature		creature;
 extern Dungeon		dungeon;
@@ -518,6 +522,7 @@ bool Viewer::ShowFade(int fadeMode)
 				while(SDL_PollEvent(&event)) ; // clear event buffer
 				return false;
 			}
+			dodYield();
 		} while (ticks2 < ticks1 + buzzStep);
 	}
 
@@ -536,6 +541,7 @@ bool Viewer::ShowFade(int fadeMode)
 			while(SDL_PollEvent(&event)) ; // clear event buffer
 			return false;
 		}
+		dodYield();
 	}
 
 	// show message
@@ -573,6 +579,7 @@ bool Viewer::ShowFade(int fadeMode)
 				while(SDL_PollEvent(&event)) ; // clear event buffer
 				return false;
 			}
+			dodYield();
 		} while (ticks2 < ticks1 + midPause);
 
 		// erase message
@@ -596,6 +603,7 @@ bool Viewer::ShowFade(int fadeMode)
 				while(SDL_PollEvent(&event)) ; // clear event buffer
 				return false;
 			}
+			dodYield();
 		}
 
 		// start buzz again
@@ -627,6 +635,7 @@ bool Viewer::ShowFade(int fadeMode)
 					while(SDL_PollEvent(&event)) ; // clear event buffer
 					return false;
 				}
+				dodYield();
 			} while (ticks2 < ticks1 + buzzStep);
 		}
 	}
@@ -652,6 +661,7 @@ bool Viewer::ShowFade(int fadeMode)
 			drawVectorList(wiz);
 			drawArea(&TXTPRI);
 			SDL_GL_SwapBuffers();
+		  	dodYield();
 		  }
 		clearArea(&TXTPRI);
 		while(SDL_PollEvent(&event)) ; // clear event buffer
@@ -696,6 +706,7 @@ bool Viewer::draw_fade()
 			while (Mix_Playing(fadChannel) == 1)
 			{
 				// Call keyboard routine ???
+				dodYield();
 			}
 		
 			VCTFAD = 0;
@@ -724,6 +735,7 @@ bool Viewer::draw_fade()
 			while (Mix_Playing(fadChannel) == 1)
 			{
 				// Call keyboard routine ???
+				dodYield();
 			}
 		
 			fadeVal = 2;
@@ -778,6 +790,7 @@ void Viewer::enough_fade()
 			while (Mix_Playing(fadChannel) == 1)
 			{
 				// Call keyboard routine ???
+				dodYield();
 			}
 		
 			VCTFAD = 0;
@@ -807,6 +820,7 @@ void Viewer::enough_fade()
 			while (Mix_Playing(fadChannel) == 1)
 			{
 				// Call keyboard routine ???
+				dodYield();
 			}
 		
 			fadeVal = 2;
@@ -853,6 +867,7 @@ void Viewer::death_fade(int WIZ[])
 			while (Mix_Playing(fadChannel) == 1)
 			{
 				// Call keyboard routine ???
+				dodYield();
 			}
 		
 			VCTFAD = 0;

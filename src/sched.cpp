@@ -157,6 +157,36 @@ void Scheduler::SCHED()
 
 		(ctr < TCBPTR) ? ++ctr : ctr = 0;
 
+#ifdef __APPLE__
+		// Sleep until the next task is due instead of spinning (only when no
+		// task can run right now). The scheduler's timing checks are unchanged.
+		{
+			Uint32 now = SDL_GetTicks();
+			Uint32 earliest = 0;
+			bool have = false, due = false;
+			for (int i = 0; i <= TCBPTR; ++i)
+			{
+				if (TCBLND[i].type < 0) continue;
+				if (now >= TCBLND[i].next_time) { due = true; break; }
+				if (!have || TCBLND[i].next_time < earliest)
+				{
+					earliest = TCBLND[i].next_time;
+					have = true;
+				}
+			}
+			if (!due && have)
+			{
+				// Sleep in 1 ms steps rather than for the whole remaining time:
+				// on macOS SDL_Delay() overshoots (a 17 ms request takes ~20 ms),
+				// and since tasks are rescheduled relative to the actual time,
+				// that would slow the game down. 1 ms steps keep the tick rate
+				// identical to the original busy-wait.
+				(void)earliest;
+				SDL_Delay(1);
+			}
+		}
+#endif
+
 		if (ZFLAG != 0) // Saving or Loading
 		{
 			if (ZFLAG == 0xFF)
@@ -223,7 +253,7 @@ void Scheduler::CLOCK()
 				
 				// make sound
 				Mix_PlayChannel(hrtChannel, hrtSound[(dodBYTE) (player.HEARTS + 1)], 0);
-				while (Mix_Playing(hrtChannel) == 1) ; // !!!
+				while (Mix_Playing(hrtChannel) == 1) dodYield(); // !!!
 
 				if (player.HEARTF != 0)
 				{
@@ -313,6 +343,7 @@ bool Scheduler::fadeLoop()
 
 			return true;	// auto-play mode on == start regular game
 		}
+		dodYield();
 	}
 }
 
@@ -342,6 +373,7 @@ void Scheduler::deathFadeLoop()
 	{
 		viewer.death_fade(viewer.W1_VLA);
 		EscCheck();
+		dodYield();
 	}
 
 	// Stop buzz
@@ -364,6 +396,7 @@ void Scheduler::deathFadeLoop()
 			}
 			return;
 		}
+		dodYield();
 	}
 }
 
@@ -394,6 +427,7 @@ void Scheduler::winFadeLoop()
 	{
 		viewer.death_fade(viewer.W2_VLA);
 		EscCheck();
+		dodYield();
 	}
 
 	// Stop buzz
@@ -411,6 +445,7 @@ void Scheduler::winFadeLoop()
 			}
 			return;
 		}
+		dodYield();
 	}
 
 	while(SDL_PollEvent(&event))
