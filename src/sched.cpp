@@ -67,6 +67,8 @@ void Scheduler::LoadSounds()
 {
 	hrtSound[0] = Utils::LoadSound("17_heart.wav");
 	hrtSound[1] = Utils::LoadSound("18_heart.wav");
+	hrtThump[0] = Utils::LoadSound("17_heart_thump.wav");
+	hrtThump[1] = Utils::LoadSound("18_heart_thump.wav");
 }
 
 // Creates initial Task Blocks
@@ -252,8 +254,18 @@ void Scheduler::CLOCK()
 				player.HEARTC = player.HEARTR;
 				
 				// make sound
-				Mix_PlayChannel(hrtChannel, hrtSound[(dodBYTE) (player.HEARTS + 1)], 0);
-				while (Mix_Playing(hrtChannel) == 1) dodYield(); // !!!
+				if (g_heartbeatThump && hrtThump[0] && hrtThump[1])
+				{
+					// Thump (~60 ms): don't block the game while it plays; the
+					// next beat is at least 68 ms away, and a new beat on this
+					// channel simply replaces the tail of the previous one.
+					Mix_PlayChannel(hrtChannel, hrtThump[(dodBYTE) (player.HEARTS + 1)], 0);
+				}
+				else
+				{
+					Mix_PlayChannel(hrtChannel, hrtSound[(dodBYTE) (player.HEARTS + 1)], 0);
+					while (Mix_Playing(hrtChannel) == 1) dodYield(); // !!!
+				}
 
 				if (player.HEARTF != 0)
 				{

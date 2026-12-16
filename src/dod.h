@@ -562,7 +562,7 @@ public:
 *******************************************************************/
 #define NUM_MENU   3
 #define NUM_FILE   4
-#define NUM_CONFIG 12
+#define NUM_CONFIG 14
 #define NUM_HELP   3
 #define NUM_LENGTH 35
 
@@ -587,6 +587,8 @@ public:
 #define CONFIG_MENU_SND_MODE       9
 #define CONFIG_MENU_SAVE_OPT      10
 #define CONFIG_MENU_DEFAULTS      11
+#define CONFIG_MENU_HEARTBEAT     12
+#define CONFIG_MENU_DIFFICULTY    13
 
 #define HELP_MENU_HOWTOPLAY 0
 #define HELP_MENU_LICENSE   1
@@ -631,6 +633,8 @@ public:
 	 strncpy(&CONFIG[CONFIG_MENU_SND_MODE][0], "SOUND MODES", NUM_LENGTH);
 	 strncpy(&CONFIG[CONFIG_MENU_SAVE_OPT][0], "SAVE CURRENT OPTIONS", NUM_LENGTH); 
 	 strncpy(&CONFIG[CONFIG_MENU_DEFAULTS][0], "RESTORE DEFAULTS", NUM_LENGTH);
+	 strncpy(&CONFIG[CONFIG_MENU_HEARTBEAT][0], "HEARTBEAT SOUND", NUM_LENGTH);
+	 strncpy(&CONFIG[CONFIG_MENU_DIFFICULTY][0], "DIFFICULTY", NUM_LENGTH);
 
 	 strncpy(&HELP[HELP_MENU_HOWTOPLAY][0], "HOW TO PLAY", NUM_LENGTH); 
 	 strncpy(&HELP[HELP_MENU_LICENSE][0], "LICENSE", NUM_LENGTH); 
@@ -667,5 +671,19 @@ public:
 	 return MENU_SIZE[menu_id];
 	 }
 } ;
+
+// ---- Mac port additions: heartbeat sound choice and difficulty ----
+// g_heartbeatThump: 0 = original click (17/18_heart.wav), 1 = synthesized thump
+// (17/18_heart_thump.wav). Distribution default is 0 (original).
+extern int g_heartbeatThump;
+// g_difficulty: 0 = easy, 1 = normal (original game, default), 2 = hard
+extern int g_difficulty;
+// Scales a fatigue (damage-counter) increase from movement or attacking.
+static inline int dodScaleFatigue(int amount)
+{
+	if (g_difficulty == 0) return (amount * 3) / 4;   // easy: 75%
+	if (g_difficulty == 2) return (amount * 5) / 4;   // hard: 125%
+	return amount;
+}
 
 #endif // DOD_COMMON_HEADER

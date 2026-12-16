@@ -429,9 +429,20 @@ int Creature::CMOVE(int task, int cidx)
 						dodYield();
 					}
 
+					{
+					dodSHORT dodBefore = player.PDAM;
 					player.DAMAGE(CCBLND[cidx].P_CCPOW, CCBLND[cidx].P_CCMGO,
 						   CCBLND[cidx].P_CCPHO, player.PPOW,
 						   player.PMGD, player.PPHD, &player.PDAM);
+					// difficulty: scale only the damage this hit added
+					if (g_difficulty != 1 && player.PDAM > dodBefore)
+					{
+						int dodDelta = player.PDAM - dodBefore;
+						dodDelta = (g_difficulty == 0) ? (dodDelta * 3) / 4     // easy: 75%
+						                              : (dodDelta * 9) / 8;     // hard: 112.5%
+						player.PDAM = (dodSHORT) (dodBefore + dodDelta);
+					}
+					}
 				}
 			}
 
