@@ -162,3 +162,7 @@ Mix_Chunk *Utils::LoadSound(char *snd)
 	sprintf(fn, "%s%s%s", oslink.soundDir, oslink.pathSep, snd);
 	return Mix_LoadWAV(fn);
 }
+
+// Mac port additions (see dod.h)
+int g_heartbeatThump = 0;   // 0 = click (original), 1 = thump
+int g_difficulty = 1;       // 1 = normal (original game)

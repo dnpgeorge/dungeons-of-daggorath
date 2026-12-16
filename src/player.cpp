@@ -310,7 +310,12 @@ carriage_return:
 // damage recovery, indicated by slowing the heartbeat.
 int Player::HSLOW()
 {
-	PLRBLK.P_ATDAM -= (PLRBLK.P_ATDAM >> 6);
+	if (g_difficulty == 0)
+		PLRBLK.P_ATDAM -= (PLRBLK.P_ATDAM >> 5);       // easy: recover twice as fast
+	else if (g_difficulty == 2)
+		PLRBLK.P_ATDAM -= (PLRBLK.P_ATDAM >> 7);       // hard: recover at half speed
+	else
+		PLRBLK.P_ATDAM -= (PLRBLK.P_ATDAM >> 6);
 	if ((PLRBLK.P_ATDAM & 0x8000) != 0)
 	{
 		PLRBLK.P_ATDAM = 0;
@@ -525,6 +530,8 @@ void Player::setInitialObjects(bool isDemo)
 		PROW = 0x10;
 		PCOL = 0x0B;
 		PLRBLK.P_ATPOW = 160;
+		if (g_difficulty == 0) PLRBLK.P_ATPOW = 320;       // easy: double starting power
+		else if (g_difficulty == 2) PLRBLK.P_ATPOW = 128;  // hard: 80% starting power
 
 		if (g_cheats&CHEAT_ITEMS)
 		{
@@ -616,7 +623,7 @@ void Player::PATTK()
 	Y = U;
 	PMGO = U->P_OCMGO;
 	PPHO = U->P_OCPHO;
-	PDAM += ((PPOW * (((int) PMGO + (int) PPHO) / 8)) >> 7);
+	PDAM += dodScaleFatigue((PPOW * (((int) PMGO + (int) PPHO) / 8)) >> 7);
 
 	// make sound for appropriate object
 	Mix_PlayChannel(object.objChannel,
@@ -1276,7 +1283,7 @@ void Player::PMOVE()
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		viewer.HLFSTP = 0;
 		PSTEP(0);
-		PDAM += (POBJWT >> 3) + 3;
+		PDAM += dodScaleFatigue((POBJWT >> 3) + 3);
 		HUPDAT();
 		--viewer.UPDATE;
 		viewer.draw_game();
@@ -1320,7 +1327,7 @@ void Player::PMOVE()
 		} while (scheduler.curTime < ticks1 + (moveDelay / 2));
 		viewer.BAKSTP = 0;
 		PSTEP(2);
-		PDAM += (POBJWT / 8) + 3;
+		PDAM += dodScaleFatigue((POBJWT / 8) + 3);
 		HUPDAT();
 		--viewer.UPDATE;
 		viewer.draw_game();
@@ -1351,7 +1358,7 @@ void Player::PMOVE()
 				ShowTurn(Parser::DIR_RIGHT);
 			}
 		}
-		PDAM += (POBJWT / 8) + 3;
+		PDAM += dodScaleFatigue((POBJWT / 8) + 3);
 		HUPDAT();
 		--viewer.UPDATE;
 		viewer.draw_game();
@@ -1367,7 +1374,7 @@ void Player::PMOVE()
 				ShowTurn(Parser::DIR_LEFT);
 			}
 		}
-		PDAM += (POBJWT / 8) + 3;
+		PDAM += dodScaleFatigue((POBJWT / 8) + 3);
 		HUPDAT();
 		--viewer.UPDATE;
 		viewer.draw_game();

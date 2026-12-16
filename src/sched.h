@@ -68,6 +68,7 @@ public:
 	Uint32		elapsedTime;
 
 	Mix_Chunk * hrtSound[2];
+	Mix_Chunk * hrtThump[2];
 	int			hrtChannel;
 
 	dodBYTE		ZFLAG;

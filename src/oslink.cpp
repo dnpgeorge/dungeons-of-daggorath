@@ -761,6 +761,33 @@ switch(menu_id)
    return true;
    break;
 
+  case CONFIG_MENU_HEARTBEAT:
+   {
+   char *menuList[2] = {"THUMP", "CLICK (ORIGINAL)"};
+   switch(menu_list(menu_id * 5, item + 2, Menu.getMenuItem(menu_id, item), menuList, 2))
+    {
+    case 0: g_heartbeatThump = 1; break;
+    case 1: g_heartbeatThump = 0; break;
+    default: return false;
+    }
+   }
+   return false;
+   break;
+
+  case CONFIG_MENU_DIFFICULTY:
+   {
+   char *menuList[3] = {"EASY", "NORMAL (ORIGINAL)", "HARD"};
+   switch(menu_list(menu_id * 5, item + 2, Menu.getMenuItem(menu_id, item), menuList, 3))
+    {
+    case 0: g_difficulty = 0; break;
+    case 1: g_difficulty = 1; break;
+    case 2: g_difficulty = 2; break;
+    default: return false;
+    }
+   }
+   return false;
+   break;
+
   case CONFIG_MENU_DEFAULTS:
    loadDefaults();
    changeVideoRes(width);
@@ -1148,6 +1175,19 @@ void OS_Link::loadOptFile(void)
     {
     if (1==sscanf(breakPoint, "%d", &in)) game.CreaturesInstaRegen = in;
     }
+   else if(!strcasecmp(inputString, "heartbeatSound"))
+    {
+    // heartbeatSound=thump|click (missing key: keep default = click)
+    if(!strcasecmp(breakPoint, "thump")) g_heartbeatThump = 1;
+    else if(!strcasecmp(breakPoint, "click")) g_heartbeatThump = 0;
+    }
+   else if(!strcasecmp(inputString, "difficulty"))
+    {
+    // difficulty=easy|normal|hard (missing key: keep default = normal)
+    if(!strcasecmp(breakPoint, "easy")) g_difficulty = 0;
+    else if(!strcasecmp(breakPoint, "normal")) g_difficulty = 1;
+    else if(!strcasecmp(breakPoint, "hard")) g_difficulty = 2;
+    }
    else if(!strcmp(inputString, "MarkDoorsOnScrollMaps"))
     {
     if (1==sscanf(breakPoint, "%d", &in)) game.MarkDoorsOnScrollMaps = in;
@@ -1211,6 +1251,11 @@ bool OS_Link::saveOptFile(void)
  fout << "CreaturesInstaRegen=" << game.CreaturesInstaRegen << endl;
  fout << "MarkDoorsOnScrollMaps=" << game.MarkDoorsOnScrollMaps << endl;
 
+ // heartbeatSound=click|thump : click is the original heartbeat
+ fout << "heartbeatSound=" << (g_heartbeatThump ? "thump" : "click") << endl;
+ // difficulty=easy|normal|hard : normal is the original game
+ fout << "difficulty=" << (g_difficulty == 0 ? "easy" : g_difficulty == 2 ? "hard" : "normal") << endl;
+
  fout.close();
 
  return true;
@@ -1234,6 +1279,8 @@ void OS_Link::loadDefaults(void)
  width = 1024;
  creatureRegen = 5;
  scheduler.updateCreatureRegen(creatureRegen);
+ g_heartbeatThump = 0;   // RESTORE DEFAULTS: original click
+ g_difficulty = 1;       // RESTORE DEFAULTS: normal
 
  g_options &= ~(OPT_VECTOR|OPT_HIRES);
  g_options |= OPT_STEREO;
